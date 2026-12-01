@@ -1,0 +1,150 @@
+[gd_scene format=3 uid="uid://4bk3hqm745hn"]
+
+[ext_resource type="Texture2D" uid="uid://yt788h1ijfnd" path="res://ProtoGuy.png" id="1_sweqy"]
+[ext_resource type="Texture2D" uid="uid://85gfbe04k663" path="res://Left.png" id="2_2hs0m"]
+[ext_resource type="Texture2D" uid="uid://c30vf1yjh2pbh" path="res://icon.svg" id="2_onrkg"]
+[ext_resource type="Texture2D" uid="uid://cxvb6eb13d6im" path="res://Right.png" id="4_dw050"]
+[ext_resource type="Texture2D" uid="uid://dxa6ctludda3e" path="res://BG-frame0.png" id="5_b26j0"]
+
+[sub_resource type="GDScript" id="GDScript_hx8o3"]
+script/source = "extends CharacterBody2D
+
+
+const SPEED = 300.0
+const JUMP_VELOCITY = -400.0
+
+
+func _physics_process(delta: float) -> void:
+	# Add the gravity.
+	if not is_on_floor():
+		velocity += get_gravity() * delta
+
+	# Handle jump.
+	if Input.is_action_just_pressed(\"ui_accept\") and is_on_floor():
+		velocity.y = JUMP_VELOCITY
+
+	# Get the input direction and handle the movement/deceleration.
+	# As good practice, you should replace UI actions with custom gameplay actions.
+	var direction := Input.get_axis(\"ui_left\", \"ui_right\")
+	if direction:
+		velocity.x = direction * SPEED
+	else:
+		velocity.x = move_toward(velocity.x, 0, SPEED)
+
+	move_and_slide()
+"
+
+[sub_resource type="GDScript" id="GDScript_52jk2"]
+resource_name = "PlayerSpriteScript"
+script/source = "extends Sprite2D
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(delta: float) -> void:
+	pass
+"
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_onrkg"]
+size = Vector2(48, 113)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_onrkg"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_2hs0m")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_onrkg")
+}],
+"loop": 0,
+"name": &"attack_left",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_dw050")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_b26j0")
+}],
+"loop": 0,
+"name": &"attack_right",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_b26j0")
+}],
+"loop": 1,
+"name": &"idle_left",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_onrkg")
+}],
+"loop": 1,
+"name": &"idle_right",
+"speed": 5.0
+}]
+
+[sub_resource type="GDScript" id="GDScript_i3pqv"]
+resource_name = "ArmRotation"
+script/source = "extends AnimatedSprite2D
+
+var is_attacking := false
+
+func _ready() -> void:
+	animation_finished.connect(_on_animation_finished)
+
+func _process(_delta: float) -> void:
+	var mouse_pos := get_global_mouse_position()
+	look_at(mouse_pos)
+	
+	var is_left := mouse_pos.x < global_position.x
+	flip_v = is_left
+
+	if Input.is_action_just_pressed(\"attack\") and not is_attacking:
+		is_attacking = true
+		play(\"attack_left\" if is_left else \"attack_right\")
+	elif not is_attacking:
+		play(\"idle_left\" if is_left else \"idle_right\")
+
+func _on_animation_finished() -> void:
+	if animation.begins_with(\"attack\"):
+		is_attacking = false
+"
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sweqy"]
+size = Vector2(129.40656, 131.65729)
+
+[node name="Node2D" type="Node2D" unique_id=1488674915]
+
+[node name="Player" type="CharacterBody2D" parent="." unique_id=1841309494]
+position = Vector2(574, 496)
+script = SubResource("GDScript_hx8o3")
+
+[node name="PlayerSprite" type="Sprite2D" parent="Player" unique_id=2106097861]
+position = Vector2(-12, -4)
+scale = Vector2(1.21, 1.16)
+texture = ExtResource("1_sweqy")
+offset = Vector2(-8.715, -2.175)
+script = SubResource("GDScript_52jk2")
+
+[node name="PlayerCollision" type="CollisionShape2D" parent="Player" unique_id=963050980]
+position = Vector2(-21, -3.5)
+shape = SubResource("RectangleShape2D_onrkg")
+
+[node name="RightHandSprite" type="AnimatedSprite2D" parent="Player" unique_id=690852650]
+position = Vector2(-21, 9)
+scale = Vector2(0.7109375, 0.13671875)
+sprite_frames = SubResource("SpriteFrames_onrkg")
+animation = &"idle_right"
+offset = Vector2(46.58, 0)
+script = SubResource("GDScript_i3pqv")
+
+[node name="Area2D" type="Area2D" parent="Player/RightHandSprite" unique_id=97945448]
+position = Vector2(-2.813187, -21.942858)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player/RightHandSprite/Area2D" unique_id=1995556656]
+position = Vector2(47.82419, 21.942871)
+shape = SubResource("RectangleShape2D_sweqy")

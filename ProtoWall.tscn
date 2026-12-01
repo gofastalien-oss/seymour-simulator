@@ -1,0 +1,54 @@
+[gd_scene format=3 uid="uid://cjr44xfbee4aq"]
+
+[ext_resource type="Texture2D" uid="uid://dvoxmjqbshbpt" path="res://ProtoWall.png" id="1_5npur"]
+
+[sub_resource type="GDScript" id="GDScript_3jvmx"]
+script/source = "extends Area2D
+var first_hit = true
+var colliding = false
+var wall_health = 5
+#Variables for my wizardy
+@export var IsAttacking: bool
+
+# This is the general function of attacking
+func _process(delta: float) -> void:
+	if (attacking.IsAttacking == true):
+		if (colliding == true):
+			if (first_hit == true):
+				wall_health -= 1
+				print (wall_health)
+				first_hit = false
+	elif (attacking.IsAttacking == false):
+		if (first_hit == false):
+			first_hit = true
+		
+	#Makes sure it can attack while weapon is inside anytime
+func _on_area_shape_entered(area_rid: RID, area: Area2D, area_shape_index: int, local_shape_index: int) -> void:
+	colliding = true
+	
+	
+	#See above ^^
+func _on_area_shape_exited(area_rid: RID, area: Area2D, area_shape_index: int, local_shape_index: int) -> void:
+	colliding = false
+"
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_daaff"]
+size = Vector2(24, 81)
+
+[node name="Node2D" type="Node2D" unique_id=927719945]
+
+[node name="Sprite2D" type="Area2D" parent="." unique_id=1436519741]
+position = Vector2(108, 107)
+script = SubResource("GDScript_3jvmx")
+
+[node name="Sprite2D" type="Sprite2D" parent="Sprite2D" unique_id=891217818]
+position = Vector2(0, 2)
+texture = ExtResource("1_5npur")
+offset = Vector2(-1.985, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Sprite2D" unique_id=722769756]
+position = Vector2(0, 11.5)
+shape = SubResource("RectangleShape2D_daaff")
+
+[connection signal="area_shape_entered" from="Sprite2D" to="Sprite2D" method="_on_area_shape_entered"]
+[connection signal="area_shape_exited" from="Sprite2D" to="Sprite2D" method="_on_area_shape_exited"]
