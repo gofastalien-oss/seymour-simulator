@@ -1,6 +1,9 @@
 [gd_scene format=3 uid="uid://cjr44xfbee4aq"]
 
+[ext_resource type="Texture2D" uid="uid://dv5u7idm3lt8y" path="res://WallBreak1.png" id="1_3jvmx"]
 [ext_resource type="Texture2D" uid="uid://dvoxmjqbshbpt" path="res://ProtoWall.png" id="1_5npur"]
+[ext_resource type="Texture2D" uid="uid://de4k7bsgtffvc" path="res://WallBreak2.png" id="2_bbf3y"]
+[ext_resource type="Script" uid="uid://30ijolvkfito" path="res://wall_sprite.gd" id="3_bbf3y"]
 
 [sub_resource type="GDScript" id="GDScript_3jvmx"]
 script/source = "extends Area2D
@@ -10,18 +13,29 @@ var wall_health = 5
 #Variables for my wizardy
 @export var IsAttacking: bool
 
+func _ready():
+	wall_health = 5
 # This is the general function of attacking
 func _process(delta: float) -> void:
-	if (attacking.IsAttacking == true):
+	if (wall_health == 0):
+		if (%WallSprite.wall_destroyed == true):
+			queue_free()
+	#^^ Deletes wall
+	elif (attacking.IsAttacking == true):
 		if (colliding == true):
 			if (first_hit == true):
-				wall_health -= 1
-				print (wall_health)
-				first_hit = false
+				if (wall_health == 0):
+					pass
+				else:
+					wall_health -= 1
+					print (wall_health)
+					first_hit = false
+	#^^ Damage til 0
 	elif (attacking.IsAttacking == false):
 		if (first_hit == false):
 			first_hit = true
-		
+	#^^Makes sure weapon doesnt do 300 damage (stops on first hit til weapon hit done using global)
+			
 	#Makes sure it can attack while weapon is inside anytime
 func _on_area_shape_entered(area_rid: RID, area: Area2D, area_shape_index: int, local_shape_index: int) -> void:
 	colliding = true
@@ -32,23 +46,50 @@ func _on_area_shape_exited(area_rid: RID, area: Area2D, area_shape_index: int, l
 	colliding = false
 "
 
+[sub_resource type="SpriteFrames" id="SpriteFrames_5npur"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_3jvmx")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_bbf3y")
+}],
+"loop": 0,
+"name": &"DestroyedWall",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_5npur")
+}],
+"loop": 1,
+"name": &"NormWall",
+"speed": 5.0
+}]
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_daaff"]
 size = Vector2(24, 81)
 
-[node name="Node2D" type="Node2D" unique_id=927719945]
+[node name="Wall" type="Node2D" unique_id=927719945]
 
-[node name="Sprite2D" type="Area2D" parent="." unique_id=1436519741]
+[node name="WallArea" type="Area2D" parent="." unique_id=1436519741]
+unique_name_in_owner = true
 position = Vector2(108, 107)
 script = SubResource("GDScript_3jvmx")
 
-[node name="Sprite2D" type="Sprite2D" parent="Sprite2D" unique_id=891217818]
+[node name="WallSprite" type="AnimatedSprite2D" parent="WallArea" unique_id=1108316284]
+unique_name_in_owner = true
 position = Vector2(0, 2)
-texture = ExtResource("1_5npur")
+sprite_frames = SubResource("SpriteFrames_5npur")
+animation = &"DestroyedWall"
 offset = Vector2(-1.985, 0)
+script = ExtResource("3_bbf3y")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Sprite2D" unique_id=722769756]
+[node name="WallCollide" type="CollisionShape2D" parent="WallArea" unique_id=722769756]
+unique_name_in_owner = true
 position = Vector2(0, 11.5)
 shape = SubResource("RectangleShape2D_daaff")
 
-[connection signal="area_shape_entered" from="Sprite2D" to="Sprite2D" method="_on_area_shape_entered"]
-[connection signal="area_shape_exited" from="Sprite2D" to="Sprite2D" method="_on_area_shape_exited"]
+[connection signal="area_shape_entered" from="WallArea" to="WallArea" method="_on_area_shape_entered"]
+[connection signal="area_shape_exited" from="WallArea" to="WallArea" method="_on_area_shape_exited"]
