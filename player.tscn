@@ -9,7 +9,7 @@
 script/source = "extends CharacterBody2D
 
 
-@export var SPEED = 350.0
+@export var SPEED = 320.0
 @export var JUMP_VELOCITY = -400.0
 
 
@@ -110,7 +110,6 @@ size = Vector2(71.73628, 31.976852)
 [node name="Player" type="CharacterBody2D" parent="." unique_id=1841309494]
 position = Vector2(574, 496)
 script = SubResource("GDScript_hx8o3")
-SPEED = 320.0
 
 [node name="PlayerSprite" type="Sprite2D" parent="Player" unique_id=2106097861]
 position = Vector2(-12, -4)
