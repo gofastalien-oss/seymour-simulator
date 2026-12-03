@@ -8,9 +8,13 @@ var wall_destroyed = false
 
 #Plays destruction anim before signalling destruction, so anim plays before destruction
 func _process(delta: float) -> void:
-	print(%WallArea.wall_health)
+	var is_left = global_position.x < Globalxpos.player_x
+	#^^Flips anim based off of player x_pos
+	
+
 	if (%WallArea.wall_health == 0):
 		play("DestroyedWall")
+		flip_h = is_left
 		await animation_finished
 		wall_destroyed = true
 	#Ensures wall does not destroy when it is not destroyed, yk?
