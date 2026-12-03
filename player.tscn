@@ -9,7 +9,7 @@
 script/source = "extends CharacterBody2D
 
 
-@export var SPEED = 350.0
+@export var SPEED = 320.0
 @export var JUMP_VELOCITY = -400.0
 
 
@@ -21,7 +21,7 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
-	# Handle jump.
+	# Handles jump.
 	if Input.is_action_just_pressed(\"Jump\") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
 
@@ -115,7 +115,6 @@ size = Vector2(71.73628, 31.976852)
 [node name="Player" type="CharacterBody2D" parent="." unique_id=1841309494]
 position = Vector2(574, 496)
 script = SubResource("GDScript_hx8o3")
-SPEED = 320.0
 
 [node name="PlayerSprite" type="Sprite2D" parent="Player" unique_id=2106097861]
 position = Vector2(-12, -4)
