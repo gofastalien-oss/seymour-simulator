@@ -8,13 +8,13 @@
 [sub_resource type="GDScript" id="GDScript_3jvmx"]
 script/source = "extends StaticBody2D
 var first_hit = true
-var wall_health = 5
+var wall_health = 2
 var is_colliding = false
 #Variables for my wizardy
 @export var IsAttacking: bool
 
 func _ready():
-	wall_health = 5
+	wall_health = 2
 # This is the general function of attacking
 func _process(delta: float) -> void:
 	if (wall_health == 0):
